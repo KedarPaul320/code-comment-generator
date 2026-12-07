@@ -1,0 +1,8 @@
+{
+  "name": "Code Comment Generator",
+  "description": "Turn dense source code into clear, maintainable code with structured module, block, and inline comments across 8 programming languages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
