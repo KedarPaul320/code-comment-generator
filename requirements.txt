@@ -1,2 +1,5 @@
-streamlit>=1.38
-requests>=2.31
+# The built-in pure-Python web studio (`python3 app.py`) and CLI (`python3 app.py --cli`)
+# require zero third-party packages (Python 3.10+ standard library only).
+#
+# Install Streamlit below only if you prefer running `streamlit run app.py`:
+streamlit>=1.40

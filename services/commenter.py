@@ -67,7 +67,8 @@ def _comment_python_ast(code: str, style: str) -> str | None:
     # Walk AST nodes for targeted, readable comments
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef):
-            indent = _indent_of(lines[node.lineno - 1])
+            target_lineno = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+            indent = _indent_of(lines[target_lineno - 1])
             methods = [
                 n.name
                 for n in node.body
@@ -75,17 +76,18 @@ def _comment_python_ast(code: str, style: str) -> str | None:
             ]
             if methods and style != "concise":
                 add_before(
-                    node.lineno,
+                    target_lineno,
                     [f"{indent}# {node.name}: manages {_humanize_identifier(node.name)} ({', '.join(methods[:3])})."],
                 )
             else:
                 add_before(
-                    node.lineno,
+                    target_lineno,
                     [f"{indent}# {node.name}: models {_humanize_identifier(node.name)} state and operations."],
                 )
 
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            indent = _indent_of(lines[node.lineno - 1])
+            target_lineno = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+            indent = _indent_of(lines[target_lineno - 1])
             args = [a.arg for a in node.args.args if a.arg not in ("self", "cls")]
             if node.name == "__init__":
                 arg_desc = f" with {', '.join(args[:3])}" if args else ""
@@ -107,7 +109,7 @@ def _comment_python_ast(code: str, style: str) -> str | None:
                     if has_return
                     else f"{indent}# Updates state or performs side effects in place."
                 )
-            add_before(node.lineno, comments)
+            add_before(target_lineno, comments)
 
         elif style in ("balanced", "detailed"):
             if isinstance(node, ast.For):
@@ -122,6 +124,9 @@ def _comment_python_ast(code: str, style: str) -> str | None:
             elif isinstance(node, ast.Try):
                 indent = _indent_of(lines[node.lineno - 1])
                 add_before(node.lineno, [f"{indent}# Guard operations that may raise runtime errors."])
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                indent = _indent_of(lines[node.lineno - 1])
+                add_before(node.lineno, [f"{indent}# Manage context resource lifecycle safely."])
             elif isinstance(node, ast.If) and style == "detailed":
                 indent = _indent_of(lines[node.lineno - 1])
                 cond = ast.unparse(node.test) if hasattr(ast, "unparse") else "condition"

@@ -1,6 +1,30 @@
+# Local configuration & secrets
 config.py
+.env
+.env.*
+!.env.example
+
+# Python caches, bytecode & virtual environments
 __pycache__/
+*.py[cod]
+*$py.class
 .venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Editor, IDE & OS files
+.vscode/
+.idea/
 .DS_Store
+*.code-workspace
 Code Comment .code-workspace
-.code-workspace
+
+# Local test & AI Studio runtime files (not for GitHub)
+.playwright-cli/
+.aistudio/
+package.json
+metadata.json

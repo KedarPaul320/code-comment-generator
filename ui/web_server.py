@@ -232,6 +232,10 @@ def handle_workspace_action(
         state.notice_message = ""
         return "/"
 
+    if action == "clear_history":
+        state.history.clear()
+        return "/?view=history"
+
     if action == "check_ollama":
         state.ollama_health = check_ollama_status()
         return "/?view=setup"
@@ -373,6 +377,12 @@ class CommentCraftHandler(http.server.BaseHTTPRequestHandler):
 
             filename, file_bytes = uploaded
             decoded = file_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+            if not decoded.strip():
+                state.error_title = "Uploaded file is empty"
+                state.error_message = "The selected file contains no code. Choose a non-empty source file."
+                state.error_suggest_local = False
+                self._redirect("/", sid, is_new)
+                return
             state.code = decoded
             state.uploaded_filename = os.path.basename(filename)
             detected = detect_language_from_filename(state.uploaded_filename)

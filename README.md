@@ -1,162 +1,100 @@
-# Code Comment Generator
+# CommentCraft — Pure-Python Code Comment Generator
 
-A Streamlit application that uses a local Ollama model to add clear,
-descriptive comments to source code. Paste code or upload a file, select its
-language, generate a commented version, and download the result.
+A 100% pure-Python application that turns dense source code into clear, maintainable code with structured module, class, function, block, and inline comments. It runs out of the box using only the Python 3.10+ standard library (zero JavaScript, TypeScript, or Node dependencies), and optionally connects to a local Ollama model or Streamlit.
 
 ## Features
 
-- Supports Python, JavaScript, TypeScript, Java, C++, C#, Go, and Ruby
-- Uploads source files or accepts pasted code
-- Detects the language from uploaded file extensions
-- Adds module, class, function, block, and line comments
-- Preserves the original code structure in the generated response
-- Shows syntax-highlighted output with line numbers
-- Downloads the commented code with the correct file extension
-- Limits submissions to 20,000 characters
-- Removes Markdown code fences returned by the model
-- Displays useful errors when Ollama is unavailable or times out
-- Uses a configurable light theme and editor-style two-panel layout
+- **100% Pure Python**: Built entirely with Python 3 standard library modules (`http.server`, `ast`, `difflib`, `urllib.request`, `email.parser`, `argparse`, `unittest`).
+- **Dual Commenting Engines**:
+  - **Python Analyzer**: Built-in AST commenter for Python and structural parser for other languages that guarantees every original line is preserved verbatim.
+  - **Ollama LLM**: Optional local Ollama integration (`http://localhost:11434/api/generate`) for natural-language documentation.
+- **Three Interfaces**:
+  - Zero-dependency pure-Python Web Studio (`python3 app.py`)
+  - Command-Line Interface (`python3 app.py --cli <file>`)
+  - Optional Streamlit UI (`streamlit run app.py`)
+- **8 Supported Target Languages**: Python, JavaScript, TypeScript, Java, C++, C#, Go, and Ruby.
+- **Developer Workflow**: File upload with automatic language detection, Concise / Balanced / Detailed comment density, syntax highlighting, unified diff view, dark/light code viewer themes, session history with restore, and matching-extension file download.
 
 ## Requirements
 
-- Python 3.10 or newer
-- [Ollama](https://ollama.com/) installed and running
-- An Ollama model, such as `llama3`
+- Python 3.10 or newer (standard library only for Web Studio and CLI)
+- Optional: [Ollama](https://ollama.com/) for local LLM commenting
+- Optional: `streamlit>=1.40` if you prefer launching with Streamlit
 
-## Setup
+## Quick Start
 
-### 1. Clone the repository
+### 1. Run the Pure-Python Web Studio (Zero Dependencies)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/code-comment-generator.git
-cd code-comment-generator
+python3 app.py
 ```
 
-### 2. Create and activate a virtual environment
+Open <http://localhost:3000> (override with `--host` / `--port` or `HOST` / `PORT`).
 
-macOS/Linux:
+### 2. Run from the Command Line (CLI)
+
+```bash
+# Print commented code to stdout
+python3 app.py --cli path/to/script.py --style balanced
+
+# Save commented output to a file
+python3 app.py --cli path/to/script.py --style detailed --output commented.py
+
+# Use local Ollama instead of the built-in analyzer
+python3 app.py --cli path/to/script.py --engine ollama
+```
+
+### 3. Run with Streamlit (Optional)
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install Python dependencies
-
-```bash
 pip install -r requirements.txt
+streamlit run app.py
 ```
 
-### 4. Start Ollama and download a model
+### 4. Configure Local Ollama (Optional)
 
 ```bash
 ollama serve
 ollama pull llama3
-```
-
-If Ollama is already running as a desktop service, only the `ollama pull`
-command may be needed.
-
-### 5. Create your local configuration
-
-Copy the example configuration:
-
-```bash
 cp config.example.py config.py
 ```
 
-`config.py` is ignored by Git and must not be uploaded if it contains private
-or machine-specific settings.
-
-The default local configuration is:
-
-```python
-OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "llama3:latest"
-REQUEST_TIMEOUT_SECONDS = 90
-MAX_CODE_CHARS = 20_000
-```
-
-You can also override the URL and model with environment variables:
+You can also configure settings via environment variables:
 
 ```bash
 export OLLAMA_URL="http://localhost:11434/api/generate"
 export OLLAMA_MODEL="llama3:latest"
+export REQUEST_TIMEOUT_SECONDS=90
 ```
 
-### 6. Run the application
+## Running Tests
 
 ```bash
-streamlit run app.py
+python3 -m unittest discover -s tests -v
 ```
 
-The application normally opens at <http://localhost:8501>.
-
-## Project structure
+## Project Structure
 
 ```text
 .
-├── app.py                         # Application entry point
-├── config.example.py              # Safe configuration template
-├── config.py                      # Local configuration; ignored by Git
-├── requirements.txt               # Python dependencies
+├── app.py                   # Unified Python entrypoint (Web Studio, CLI, Streamlit)
+├── pyproject.toml           # Standard Python project metadata & CLI script
+├── requirements.txt         # Optional Streamlit dependency
+├── config.example.py        # Local configuration template
 ├── services/
-│   ├── __init__.py
-│   └── ollama.py                  # Prompt and Ollama API logic
+│   ├── commenter.py         # Python AST + multi-language structural commenter
+│   ├── highlighter.py       # Pure-Python syntax highlighter & diff stats
+│   ├── languages.py         # Language specs, extension detection & examples
+│   ├── ollama.py            # Prompt builder & stdlib Ollama HTTP client
+│   └── settings.py          # Config & environment variable loader
 ├── ui/
-│   ├── __init__.py
-│   └── app.py                     # Streamlit interface
-├── .streamlit/
-│   └── config.toml                # Theme and widget styling
-├── .gitignore                     # Excludes local/private files
-└── Code Comment .code-workspace   # Local VS Code workspace file; ignored by Git
-```
-
-## How it works
-
-1. The UI accepts pasted code or an uploaded file.
-2. The selected or detected language is included in the prompt.
-3. `services/ollama.py` sends the prompt to the configured Ollama endpoint.
-4. The response is cleaned and displayed in the output panel.
-5. The result can be downloaded using the matching source-code extension.
-
-The application does not use a hosted AI API. Code is sent to the Ollama
-endpoint configured in your local `config.py`.
-
-## GitHub and private files
-
-The following files and folders should not be uploaded:
-
-```text
-config.py
-.venv/
-__pycache__/
-.DS_Store
-Code Comment .code-workspace
-```
-
-They are already listed in `.gitignore`.
-
-The local `Code Comment .code-workspace` file only helps open the project in
-VS Code and is not required to run the application.
-
-The following files are safe and useful to upload:
-
-```text
-app.py
-ui/
-services/
-config.example.py
-.streamlit/config.toml
-README.md
-requirements.txt
-.gitignore
+│   ├── app.py               # Runtime dispatcher (Web Studio vs Streamlit)
+│   ├── web_server.py        # Pure-Python ThreadingHTTPServer & session store
+│   ├── templates.py         # Server-rendered semantic HTML components
+│   ├── styles.py            # Embedded CSS design system
+│   └── streamlit_app.py     # Optional Streamlit interface
+└── tests/
+    └── test_core.py         # Pure-Python unittest test suite
 ```

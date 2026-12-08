@@ -72,8 +72,8 @@ def run_streamlit_app() -> None:
         with ctrl_a:
             engine_choice = st.segmented_control(
                 "Engine",
-                options=["Ollama LLM", "Python Analyzer"],
-                default="Ollama LLM",
+                options=["Python Analyzer", "Ollama LLM"],
+                default="Python Analyzer",
             )
         with ctrl_b:
             style_map = {label: key for key, label, _ in COMMENT_STYLES}
@@ -94,12 +94,12 @@ def run_streamlit_app() -> None:
                 st.subheader("Source code", anchor=False)
             with top_r:
                 sample_btn, clear_btn = st.columns(2)
-                if sample_btn.button("Sample", width="stretch"):
+                if sample_btn.button("Sample", use_container_width=True):
                     ex = CODE_EXAMPLES[0]
                     st.session_state.code_text = ex.code
                     st.session_state.selected_language = ex.language
                     st.session_state.detected_language = None
-                if clear_btn.button("Clear", width="stretch"):
+                if clear_btn.button("Clear", use_container_width=True):
                     st.session_state.code_text = ""
                     st.session_state.output = ""
                     st.session_state.detected_language = None
@@ -152,7 +152,7 @@ def run_streamlit_app() -> None:
                 type="primary",
                 icon=":material/auto_awesome:",
                 disabled=not code_input.strip() or over_limit,
-                width="stretch",
+                use_container_width=True,
             )
 
     with right:
@@ -208,7 +208,6 @@ def run_streamlit_app() -> None:
                     st.session_state.output,
                     file_name=f"commented.{spec.extension}",
                     icon=":material/download:",
-                    width="content",
                 )
             else:
                 st.info(

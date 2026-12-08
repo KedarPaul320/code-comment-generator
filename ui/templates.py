@@ -37,12 +37,12 @@ class WorkspaceState:
     language: str = "python"
     detected_language: str | None = None
     uploaded_filename: str | None = None
-    engine: str = "ollama"  # "ollama" | "local"
+    engine: str = "local"  # "local" | "ollama"
     style: str = "balanced"  # "concise" | "balanced" | "detailed"
     output: str = ""
     output_source_code: str = ""
     output_language: str = "python"
-    output_engine: str = "ollama"
+    output_engine: str = "local"
     output_view: str = "formatted"  # "formatted" | "diff" | "raw"
     code_theme: str = "dark"  # "dark" | "light"
     error_title: str = ""
@@ -311,7 +311,7 @@ def _render_output_panel(state: WorkspaceState) -> str:
             '<span aria-hidden="true">·</span>'
             "<span>Line numbers &amp; diff view</span>"
             '<span aria-hidden="true">·</span>'
-            "<span>Zero client-side JS</span>"
+            "<span>Pure Python stdlib</span>"
             "</div>"
             "</div>"
         )
@@ -384,10 +384,10 @@ def _render_workspace(state: WorkspaceState) -> str:
         '<div class="control-group">'
         '<span class="control-label">Engine</span>'
         '<div class="segmented" role="group" aria-label="Commenting engine">'
-        f'<button type="submit" name="action" value="set_engine:ollama" '
-        f'class="seg-btn{engine_ollama_cls}">Ollama LLM</button>'
         f'<button type="submit" name="action" value="set_engine:local" '
         f'class="seg-btn{engine_local_cls}">Python Analyzer</button>'
+        f'<button type="submit" name="action" value="set_engine:ollama" '
+        f'class="seg-btn{engine_ollama_cls}">Ollama LLM</button>'
         "</div>"
         "</div>"
         '<div class="control-group">'
@@ -484,7 +484,7 @@ def _render_examples() -> str:
         "<div>"
         '<h1 class="workspace-title">Example Snippets</h1>'
         '<p class="workspace-subtitle">'
-        "Load realistic modules across six languages to inspect comment formatting and diff output."
+        "Load realistic modules across multiple languages to inspect comment formatting and diff output."
         "</p>"
         "</div>"
         '<a href="/" class="btn btn-secondary">Back to Workspace</a>'
@@ -494,6 +494,14 @@ def _render_examples() -> str:
 
 
 def _render_history(state: WorkspaceState) -> str:
+    clear_history_btn = (
+        '<form method="POST" action="/workspace" style="margin:0">'
+        '<input type="hidden" name="action" value="clear_history">'
+        '<button type="submit" class="btn btn-danger-outline">Clear history</button>'
+        "</form>"
+        if state.history
+        else ""
+    )
     header = (
         '<div class="workspace-header">'
         "<div>"
@@ -502,7 +510,8 @@ def _render_history(state: WorkspaceState) -> str:
         "Every comment generation run from this session is saved for instant comparison or download."
         "</p>"
         "</div>"
-        '<a href="/" class="btn btn-secondary">Back to Workspace</a>'
+        f'<div class="panel-actions">{clear_history_btn}'
+        '<a href="/" class="btn btn-secondary">Back to Workspace</a></div>'
         "</div>"
     )
 
@@ -618,9 +627,11 @@ def _render_setup(state: WorkspaceState) -> str:
         'export OLLAMA_MODEL="llama3:latest"</pre>'
         "</li>"
         '<li class="step-item">'
-        "<h3>03. Run pure Python or Streamlit</h3>"
-        "<p>Start the zero-dependency Python web studio directly, or launch with Streamlit if installed.</p>"
-        '<pre class="cmd-block">python3 app.py\n# or with Streamlit installed:\nstreamlit run app.py</pre>'
+        "<h3>03. Run Web Studio, CLI, or Streamlit</h3>"
+        "<p>Launch the zero-dependency Python web studio, comment files from the terminal, or run with Streamlit.</p>"
+        '<pre class="cmd-block">python3 app.py\n'
+        "python3 app.py --cli path/to/file.py --style balanced\n"
+        "streamlit run app.py</pre>"
         "</li>"
         "</ol>"
         "</div>"
@@ -633,7 +644,7 @@ def _render_setup(state: WorkspaceState) -> str:
         f"<dt>Model</dt><dd>{_esc(OLLAMA_MODEL)}</dd>"
         f"<dt>Request timeout</dt><dd>{REQUEST_TIMEOUT_SECONDS} seconds</dd>"
         f"<dt>Max snippet size</dt><dd>{MAX_CODE_CHARS:,} characters</dd>"
-        "<dt>Runtime stack</dt><dd>100% Python (zero JS/TS)</dd>"
+        "<dt>Runtime stack</dt><dd>100% Pure Python 3 (stdlib)</dd>"
         "</dl>"
         "</div>"
         "</section>"

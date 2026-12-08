@@ -33,7 +33,7 @@ LANGUAGE_SPECS: tuple[LanguageSpec, ...] = (
     LanguageSpec("c++", "C++", "cpp", "cpp", "//", "/*", "*/"),
     LanguageSpec("c#", "C#", "cs", "csharp", "//", "/*", "*/"),
     LanguageSpec("go", "Go", "go", "go", "//", "/*", "*/"),
-    LanguageSpec("ruby", "Ruby", "ruby", "ruby", "#", "=begin", "=end"),
+    LanguageSpec("ruby", "Ruby", "rb", "ruby", "#", "=begin", "=end"),
 )
 
 LANGUAGES: list[str] = [spec.key for spec in LANGUAGE_SPECS]
